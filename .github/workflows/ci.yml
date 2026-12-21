@@ -1,0 +1,46 @@
+name: Build & Verify (Windows x64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows x64 Release & SHA-256 Integrity
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Typecheck & Build React UI (ui/dist)
+        working-directory: ui
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Native Release Binary (soundcloud-rs.exe)
+        run: cargo build --release --locked
+
+      - name: Verify Standalone FIPS 180-4 SHA-256 CLI Mode
+        shell: pwsh
+        run: |
+          $out = "$env:RUNNER_TEMP\SHA256SUMS.txt"
+          $p = Start-Process -FilePath ".\target\release\soundcloud-rs.exe" -ArgumentList "--verify-sha256" -RedirectStandardOutput $out -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "SHA-256 CLI exited with $($p.ExitCode)" }
+          Get-Content $out

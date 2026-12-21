@@ -1,0 +1,23 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+*.prev.exe
+
+# Local GNU assembler/dlltool compiled shims & machine-specific cargo config
+/.cargo/config.toml
+/.toolchain/*.exe
+
+# Frontend dependencies & embedded build output (rebuilt by build.ps1 / CI)
+/ui/node_modules/
+/ui/dist/
+/ui/.vite/
+
+# Secrets, local environment & OS metadata
+.env
+.env.*
+*.pem
+*.key
+Thumbs.db
+Desktop.ini
+.DS_Store

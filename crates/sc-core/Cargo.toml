@@ -1,0 +1,45 @@
+[package]
+name = "sc-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tokio = { version = "1.43", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "net"] }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "stream", "gzip", "cookies"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+thiserror = "2.0"
+regex = "1.11"
+urlencoding = "2.1"
+url = "2.5"
+futures-util = "0.3"
+bytes = "1.9"
+parking_lot = "0.12"
+dirs = "6.0"
+
+# Audio decoding & playback (100% pure Rust via Symphonia + CPAL)
+rodio = { version = "0.20", default-features = false, features = ["symphonia-mp3", "symphonia-aac", "symphonia-isomp4", "symphonia-flac", "symphonia-wav", "vorbis"] }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "aac", "isomp4", "pcm", "flac", "ogg", "vorbis"] }
+
+# HLS AES-128 decryption & ID3/MP4 metadata + artwork embedding (100% pure Rust)
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+lofty = "0.22"
+sanitize-filename = "0.6"
+
+# Image processing, perceptual hashing (pHash), fuzzy text matching & Windows Native OCR
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+strsim = "0.11"
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Storage_Streams",
+    "Security_Credentials",
+] }
